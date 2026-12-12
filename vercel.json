@@ -5,5 +5,8 @@
     { "src": "styles.css", "use": "@vercel/static" },
     { "src": "app.js", "use": "@vercel/static" },
     { "src": "api/today.js", "use": "@vercel/node" }
+  ],
+  "rewrites": [
+    { "source": "/api/today", "destination": "/api/today.js" }
   ]
 }
