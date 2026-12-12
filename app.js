@@ -7,7 +7,7 @@ let activeLesson = null;
 $('#lesson-date').textContent = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
 
 const savedTheme = localStorage.getItem('dagelijks-theme');
-const initialTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const initialTheme = savedTheme || 'dark';
 document.body.dataset.theme = initialTheme;
 
 function updateThemeControl() {
