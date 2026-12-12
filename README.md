@@ -14,6 +14,6 @@ You can set `OPENAI_API_KEY` in the process environment instead of using `.env`.
 
 ## Deploy on Vercel
 
-Import this GitHub repository as a Vercel project. It uses the static files at the project root and the serverless lesson endpoint in `api/today.js`; no build command is required. In Vercel project settings, add `OPENAI_API_KEY` under Environment Variables for the environments you use, then redeploy. `OPENAI_MODEL` is optional.
+Import this GitHub repository as a Vercel project. `vercel.json` explicitly deploys the page assets as static files and `api/today.js` as a Node.js Function. In Vercel project settings, add `OPENAI_API_KEY` under Environment Variables for the environments you use, then redeploy. `OPENAI_MODEL` is optional.
 
 Daily lessons and the learned checkmarks are saved in the browser’s local storage. They stay in that browser on that device and are not synced to other browsers or devices. The OpenAI key stays on the server and is never sent to the browser.
