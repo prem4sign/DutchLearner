@@ -1,6 +1,7 @@
 const $ = (selector) => document.querySelector(selector);
 const date = new Date();
 const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const lessonsStorageKey = 'dagelijks-lessons-v1';
 let activeLesson = null;
 
 $('#lesson-date').textContent = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
@@ -27,11 +28,28 @@ function escapeHTML(value = '') {
   return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }
 
+function readStoredLessons() {
+  try {
+    const lessons = JSON.parse(localStorage.getItem(lessonsStorageKey) || '[]');
+    return Array.isArray(lessons) ? lessons : [];
+  } catch {
+    return [];
+  }
+}
+
+function storeLesson(lesson) {
+  const lessons = readStoredLessons();
+  const index = lessons.findIndex((item) => item.date === lesson.date);
+  if (index === -1) lessons.push(lesson);
+  else lessons[index] = { ...lessons[index], ...lesson };
+  localStorage.setItem(lessonsStorageKey, JSON.stringify(lessons));
+}
+
 function showNotice(message, setup = false) {
   const notice = $('#notice');
   notice.hidden = false;
   notice.innerHTML = setup
-    ? '<strong>One small setup step</strong>Copy <code>.env.example</code> to <code>.env</code>, add your OpenAI API key, then restart with <code>npm start</code>. Your key stays on this computer.'
+    ? `<strong>API key setup required</strong>${escapeHTML(message)}`
     : `<strong>Couldn’t load today’s lesson</strong>${escapeHTML(message)} <button id="retry" class="text-toggle" type="button">Try again ↗</button>`;
   $('#retry')?.addEventListener('click', loadToday);
 }
@@ -65,14 +83,23 @@ function renderLesson(lesson) {
 async function loadToday() {
   $('#loading').hidden = false;
   $('#notice').hidden = true;
+  const existing = readStoredLessons().find((lesson) => lesson.date === dateKey);
+  if (existing) {
+    renderLesson(existing);
+    loadHistory();
+    return;
+  }
   try {
-    const response = await fetch(`/api/today?date=${dateKey}`);
+    const recentTopics = readStoredLessons().slice(-10).map((lesson) => lesson.topic).filter(Boolean).join('|');
+    const params = new URLSearchParams({ date: dateKey, topics: recentTopics });
+    const response = await fetch(`/api/today?${params}`);
     const body = await response.json();
     if (!response.ok) {
       showNotice(body.error || 'Please check your setup and try again.', response.status === 503);
       $('#loading').hidden = true;
       return;
     }
+    storeLesson(body);
     renderLesson(body);
     loadHistory();
   } catch {
@@ -83,8 +110,21 @@ async function loadToday() {
 
 async function loadHistory() {
   try {
-    const response = await fetch('/api/history');
-    const lessons = await response.json();
+    let lessons = readStoredLessons();
+    // Import existing local-server history once when the browser has no saved lessons.
+    if (!lessons.length) {
+      try {
+        const response = await fetch('/api/history');
+        if (response.ok) {
+          const imported = await response.json();
+          if (Array.isArray(imported) && imported.length) {
+            imported.forEach(storeLesson);
+            lessons = readStoredLessons();
+          }
+        }
+      } catch {}
+    }
+    lessons.sort((a, b) => b.date.localeCompare(a.date));
     $('#history-count').textContent = `${lessons.length} ${lessons.length === 1 ? 'DAY' : 'DAYS'}`;
     const list = $('#history-list');
     if (!lessons.length) {
@@ -114,13 +154,8 @@ $('#learned-checkbox').addEventListener('change', async (event) => {
   checkbox.disabled = true;
   $('#completion-status').textContent = 'Saving…';
   try {
-    const response = await fetch('/api/learned', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ date: activeLesson.date, learned: nextValue }),
-    });
-    const updated = await response.json();
-    if (!response.ok) throw new Error(updated.error || 'Could not save your progress.');
+    const updated = { ...activeLesson, learned: nextValue };
+    storeLesson(updated);
     activeLesson = updated;
     $('#completion-status').textContent = 'Saved';
     loadHistory();

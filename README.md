@@ -11,3 +11,9 @@ A small local web app with three collapsible lesson sections (10 vocabulary word
 No packages need to be installed. The first visit each day generates that day’s lesson through the OpenAI Responses API. Reopening the app on the same day reuses the saved lesson. Lessons are stored locally in `data/lessons.json` and appear in the history list.
 
 You can set `OPENAI_API_KEY` in the process environment instead of using `.env`. To use a different model, set `OPENAI_MODEL` in `.env`.
+
+## Deploy on Vercel
+
+Import this GitHub repository as a Vercel project. It uses the static files at the project root and the serverless lesson endpoint in `api/today.js`; no build command is required. In Vercel project settings, add `OPENAI_API_KEY` under Environment Variables for the environments you use, then redeploy. `OPENAI_MODEL` is optional.
+
+Daily lessons and the learned checkmarks are saved in the browser’s local storage. They stay in that browser on that device and are not synced to other browsers or devices. The OpenAI key stays on the server and is never sent to the browser.
