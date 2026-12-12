@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f1">
+  <title>Dagelijks — Your Dutch practice</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Dagelijks home"><span class="brand-mark">d.</span><span>dagelijks</span></a>
+      <div class="topbar-right"><span class="live-dot"></span><span class="topbar-label">YOUR DAILY DUTCH PRACTICE</span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode"><span class="theme-icon" aria-hidden="true">☾</span><span id="theme-label">DARK MODE</span></button></div>
+    </header>
+
+    <main>
+      <section class="lesson-card" aria-label="Today's Dutch lesson">
+        <div class="lesson-topline"><span class="lesson-label"><span class="spark">✳</span> TODAY’S LESSON</span><span id="lesson-date" class="date-label"></span></div>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <div id="loading" class="loading"><span class="loader"></span><span>Putting together your lesson…</span></div>
+
+        <div id="lesson-content" hidden>
+          <div class="topic-row"><span class="topic-kicker">TODAY’S THEME</span><span id="lesson-topic" class="topic-name"></span><label class="learned-control"><input id="learned-checkbox" type="checkbox" disabled><span class="checkbox-mark" aria-hidden="true"></span><span>I have learnt</span></label><span id="completion-status" class="completion-status" role="status"></span></div>
+
+          <details class="lesson-section" open>
+            <summary><span class="section-number">01</span><span class="section-title">Vocabulary</span><span class="section-subtitle">10 words to take with you</span><span class="chevron"></span></summary>
+            <div class="section-body"><div class="vocab-grid" id="vocabulary"></div></div>
+          </details>
+
+          <details class="lesson-section">
+            <summary><span class="section-number">02</span><span class="section-title">Reading</span><span class="section-subtitle">A short moment in Dutch</span><span class="chevron"></span></summary>
+            <div class="section-body">
+              <div class="reading-title" id="reading-title"></div>
+              <p class="dutch-reading" id="reading-dutch"></p>
+              <button id="translation-toggle" class="text-toggle" type="button" aria-expanded="false"><span class="toggle-dot"></span><span id="toggle-label">Show English translation</span><span class="toggle-switch"><span></span></span></button>
+              <p class="english-reading" id="reading-english" hidden></p>
+            </div>
+          </details>
+
+          <details class="lesson-section">
+            <summary><span class="section-number">03</span><span class="section-title">Grammar</span><span class="section-subtitle">One useful building block</span><span class="chevron"></span></summary>
+            <div class="section-body"><h3 id="grammar-title" class="grammar-title"></h3><p id="grammar-explanation" class="grammar-explanation"></p><div id="grammar-examples" class="grammar-examples"></div></div>
+          </details>
+        </div>
+
+        <div class="lesson-footer"><span><span class="footer-spark">✳</span> Kleine stappen, grote vooruitgang.</span><span>SMALL STEPS, BIG PROGRESS.</span></div>
+      </section>
+
+      <section class="history-card">
+        <button class="history-heading" id="history-toggle" type="button" aria-expanded="false" aria-controls="history-list">
+          <span class="history-icon">↺</span><span class="history-title">Your learning history</span><span id="history-count" class="history-count">0 DAYS</span><span class="chevron"></span>
+        </button>
+        <div id="history-list" class="history-list" hidden></div>
+      </section>
+
+      <footer class="page-footer"><span>MADE FOR YOUR DAILY PRACTICE</span><span>MET LIEFDE, VOORUIT.</span></footer>
+    </main>
+  </div>
+</body>
+</html>
