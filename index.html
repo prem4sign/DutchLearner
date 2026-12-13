@@ -33,7 +33,7 @@
             <summary><span class="section-number">02</span><span class="section-title">Reading</span><span class="section-subtitle">A short moment in Dutch</span><span class="chevron"></span></summary>
             <div class="section-body">
               <div class="reading-title" id="reading-title"></div>
-              <p class="dutch-reading" id="reading-dutch"></p>
+              <div class="reading-copy"><p class="dutch-reading" id="reading-dutch"></p><button id="reading-speak" class="speak-button" type="button" aria-pressed="false" aria-label="Listen to the Dutch reading paragraph" title="Listen in Dutch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"></path><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"></path></svg></button></div>
               <button id="translation-toggle" class="text-toggle" type="button" aria-expanded="false"><span class="toggle-dot"></span><span id="toggle-label">Show English translation</span><span class="toggle-switch"><span></span></span></button>
               <p class="english-reading" id="reading-english" hidden></p>
             </div>
@@ -44,6 +44,7 @@
             <div class="section-body"><h3 id="grammar-title" class="grammar-title"></h3><p id="grammar-explanation" class="grammar-explanation"></p><div id="grammar-examples" class="grammar-examples"></div></div>
           </details>
         </div>
+        <div id="speech-status" class="speech-status" role="status" aria-live="polite" hidden></div>
 
         <div class="lesson-footer"><span><span class="footer-spark">✳</span> Kleine stappen, grote vooruitgang.</span><span>SMALL STEPS, BIG PROGRESS.</span></div>
       </section>

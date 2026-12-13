@@ -2,6 +2,8 @@
 
 A small local web app with three collapsible lesson sections (10 vocabulary words, Dutch reading with a show/hide English translation, and a grammar point) plus a collapsible history of saved daily lessons.
 
+Speaker buttons use the browser’s built-in Web Speech API with the `nl-NL` language setting, so they do not need a separate API key or speech-service charge. The available Dutch voice depends on the browser and device.
+
 ## Start
 
 1. Copy `.env.example` to `.env` in this folder and replace `your_api_key_here` with your OpenAI API key. Keep `.env` private; it is excluded from git.

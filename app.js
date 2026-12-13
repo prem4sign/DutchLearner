@@ -3,6 +3,7 @@ const date = new Date();
 const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const lessonsStorageKey = 'dagelijks-lessons-v1';
 let activeLesson = null;
+let activeSpeechButton = null;
 
 $('#lesson-date').textContent = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
 
@@ -27,6 +28,64 @@ $('#theme-toggle').addEventListener('click', () => {
 function escapeHTML(value = '') {
   return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }
+
+const speakerIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"></path><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"></path></svg>';
+
+function speakerButton(text, label) {
+  return `<button class="speak-button" type="button" data-speak="${escapeHTML(text)}" aria-pressed="false" aria-label="Listen to ${escapeHTML(label)} in Dutch" title="Listen in Dutch">${speakerIcon}</button>`;
+}
+
+function stopSpeech(button = activeSpeechButton) {
+  if (!button) return;
+  button.classList.remove('is-speaking');
+  button.setAttribute('aria-pressed', 'false');
+  if (activeSpeechButton === button) activeSpeechButton = null;
+}
+
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('.speak-button');
+  if (!button) return;
+  const text = button.dataset.speak || (button.id === 'reading-speak' ? $('#reading-dutch').textContent : '');
+  if (!text) return;
+  if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+    $('#speech-status').hidden = false;
+    $('#speech-status').textContent = 'Speech playback is not available in this browser.';
+    return;
+  }
+
+  const synth = window.speechSynthesis;
+  if (activeSpeechButton === button && synth.speaking) {
+    synth.cancel();
+    stopSpeech(button);
+    return;
+  }
+
+  if (activeSpeechButton) stopSpeech(activeSpeechButton);
+  synth.cancel();
+  $('#speech-status').hidden = true;
+  $('#speech-status').textContent = '';
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'nl-NL';
+  utterance.rate = 0.88;
+  const voices = synth.getVoices();
+  const dutchVoice = voices.find((voice) => voice.lang.toLowerCase() === 'nl-nl')
+    || voices.find((voice) => voice.lang.toLowerCase().startsWith('nl-'))
+    || voices.find((voice) => voice.lang.toLowerCase() === 'nl');
+  if (dutchVoice) utterance.voice = dutchVoice;
+  else if (voices.length) {
+    $('#speech-status').hidden = false;
+    $('#speech-status').textContent = 'No Dutch voice was found on this device; the browser will use its closest available voice.';
+  } else {
+    $('#speech-status').hidden = true;
+  }
+
+  activeSpeechButton = button;
+  button.classList.add('is-speaking');
+  button.setAttribute('aria-pressed', 'true');
+  utterance.onend = () => stopSpeech(button);
+  utterance.onerror = () => stopSpeech(button);
+  synth.speak(utterance);
+});
 
 function readStoredLessons() {
   try {
@@ -65,19 +124,20 @@ function renderLesson(lesson) {
   $('#completion-status').textContent = '';
   $('#vocabulary').innerHTML = lesson.vocabulary.map((word) => `
     <div class="vocab-item">
-      <div class="vocab-main"><span class="vocab-dutch">${escapeHTML(word.dutch)}</span><span class="vocab-pos">${escapeHTML(word.partOfSpeech)}</span></div>
+      <div class="vocab-main"><span class="vocab-dutch">${escapeHTML(word.dutch)}</span>${speakerButton(word.dutch, word.dutch)}<span class="vocab-pos">${escapeHTML(word.partOfSpeech)}</span></div>
       <span class="vocab-english">${escapeHTML(word.english)}</span>
       <div class="vocab-example">${escapeHTML(word.example)} <span>· ${escapeHTML(word.exampleTranslation)}</span></div>
     </div>`).join('');
   $('#reading-title').textContent = lesson.reading.title;
   $('#reading-dutch').textContent = lesson.reading.dutch;
+  $('#reading-speak').dataset.speak = lesson.reading.dutch;
   $('#reading-english').textContent = lesson.reading.english;
   $('#reading-english').hidden = true;
   $('#translation-toggle').setAttribute('aria-expanded', 'false');
   $('#toggle-label').textContent = 'Show English translation';
   $('#grammar-title').textContent = lesson.grammar.title;
   $('#grammar-explanation').textContent = lesson.grammar.explanation;
-  $('#grammar-examples').innerHTML = lesson.grammar.examples.map((example) => `<div class="grammar-example"><span>${escapeHTML(example.dutch)}</span><span>${escapeHTML(example.english)}</span></div>`).join('');
+  $('#grammar-examples').innerHTML = lesson.grammar.examples.map((example) => `<div class="grammar-example"><span class="grammar-dutch">${escapeHTML(example.dutch)}${speakerButton(example.dutch, 'grammar example')}</span><span>${escapeHTML(example.english)}</span></div>`).join('');
 }
 
 async function loadToday() {
